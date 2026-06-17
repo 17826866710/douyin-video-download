@@ -1,0 +1,175 @@
+.container {
+  padding: 24rpx;
+}
+
+/* 清洗统计 */
+.wash-banner {
+  background: linear-gradient(135deg, #eef0ff, #fef2f2);
+  border-radius: 20rpx;
+  padding: 28rpx;
+  margin-bottom: 24rpx;
+}
+
+.wash-text {
+  font-size: 28rpx;
+  color: #1a1a2e;
+  line-height: 1.6;
+}
+
+.wash-text.small {
+  font-size: 24rpx;
+  color: #6b7280;
+  margin-top: 8rpx;
+}
+
+.highlight {
+  font-weight: 800;
+  font-size: 32rpx;
+  color: #fe2c55;
+}
+
+.highlight.green {
+  color: #10b981;
+}
+
+.keyword {
+  display: inline-block;
+  background: #fff;
+  color: #fe2c55;
+  padding: 4rpx 16rpx;
+  border-radius: 12rpx;
+  margin: 4rpx;
+  font-size: 22rpx;
+}
+
+/* 筛选 */
+.filter-scroll {
+  white-space: nowrap;
+  margin-bottom: 20rpx;
+}
+
+.filter-row {
+  display: flex;
+  gap: 12rpx;
+  padding: 0 0 8rpx 0;
+}
+
+.filter-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6rpx;
+  padding: 14rpx 28rpx;
+  border-radius: 32rpx;
+  font-size: 26rpx;
+  background: #fff;
+  color: #6b7280;
+  border: 2rpx solid #e5e7eb;
+  white-space: nowrap;
+}
+
+.filter-tag.active {
+  background: #fe2c55;
+  color: #fff;
+  border-color: #fe2c55;
+}
+
+/* 评论卡片 */
+.comment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.comment-card {
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 24rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.04);
+  opacity: 0;
+  animation: fadeIn 0.4s forwards;
+}
+
+@keyframes fadeIn {
+  to { opacity: 1; }
+}
+
+.comment-header {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  margin-bottom: 12rpx;
+}
+
+.comment-icon {
+  font-size: 28rpx;
+}
+
+.comment-label {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #6b7280;
+}
+
+.comment-tags {
+  margin-left: auto;
+  display: flex;
+  gap: 8rpx;
+}
+
+.issue-badge {
+  font-size: 20rpx;
+  padding: 4rpx 12rpx;
+  border-radius: 8rpx;
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.comment-text {
+  font-size: 28rpx;
+  line-height: 1.7;
+  color: #1a1a2e;
+}
+
+/* 空状态 */
+.empty {
+  text-align: center;
+  padding: 80rpx 0;
+}
+
+.empty-icon {
+  font-size: 64rpx;
+  margin-bottom: 16rpx;
+}
+
+.empty-text {
+  font-size: 26rpx;
+  color: #9ca3af;
+}
+
+/* 底部 */
+.bottom-bar {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 32rpx;
+  padding: 24rpx 0;
+}
+
+.btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24rpx;
+  border-radius: 20rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  border: none;
+}
+
+.btn::after { border: none; }
+
+.btn-outline {
+  background: #fff;
+  color: #1a1a2e;
+  border: 2rpx solid #e5e7eb;
+}

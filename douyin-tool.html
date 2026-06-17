@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>抖音视频批量下载</title>
+  <style>
+    :root {
+      --bg: #f2f3f7;
+      --card: #fff;
+      --text: #1a1a2e;
+      --text2: #6b7280;
+      --text3: #9ca3af;
+      --accent: #fe2c55;
+      --accent2: #ff0050;
+      --green: #10b981;
+      --blue: #3b82f6;
+      --orange: #f59e0b;
+      --radius: 16px;
+      --radius-sm: 12px;
+    }
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 100px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ===== Header ===== */
+    .header {
+      background: linear-gradient(135deg, #fe2c55, #ff0050);
+      color: #fff; padding: 20px 20px 24px;
+      position: sticky; top: 0; z-index: 10;
+      box-shadow: 0 4px 20px rgba(254,44,85,0.3);
+    }
+    .header-top { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+    .header-logo { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+    .header-badge { font-size: 11px; background: rgba(255,255,255,0.25); padding: 3px 10px; border-radius: 10px; }
+    .header-sub { font-size: 13px; opacity: 0.85; }
+
+    /* ===== Main Content ===== */
+    .content { padding: 16px; max-width: 500px; margin: 0 auto; }
+
+    /* ===== URL Input Card ===== */
+    .input-card {
+      background: var(--card); border-radius: var(--radius);
+      padding: 20px; margin-bottom: 16px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+    .input-card h3 { font-size: 15px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    .url-input {
+      width: 100%; padding: 14px 16px; border: 2px solid #e5e7eb;
+      border-radius: var(--radius-sm); font-size: 14px; outline: none;
+      transition: border-color 0.2s; background: #f9fafb;
+    }
+    .url-input:focus { border-color: var(--accent); }
+    .btn-row { display: flex; gap: 10px; margin-top: 12px; }
+    .btn {
+      flex: 1; padding: 13px 20px; border: none; border-radius: var(--radius-sm);
+      font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-parse {
+      background: linear-gradient(135deg, #fe2c55, #ff0050);
+      color: #fff; font-size: 16px;
+    }
+    .btn-parse:hover { box-shadow: 0 4px 16px rgba(254,44,85,0.35); }
+    .btn-outline {
+      background: #fff; color: var(--text); border: 2px solid #e5e7eb;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    /* ===== Video Info Card ===== */
+    .video-card {
+      background: var(--card); border-radius: var(--radius); overflow: hidden;
+      margin-bottom: 16px; display: none;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+    .video-card.show { display: block; }
+    .video-cover {
+      width: 100%; aspect-ratio: 16/10; object-fit: cover;
+      background: #000; display: block;
+    }
+    .video-body { padding: 16px; }
+    .video-title { font-size: 15px; font-weight: 600; margin-bottom: 8px; line-height: 1.5; }
+    .video-author { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .author-avatar { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; background: #eee; }
+    .author-name { font-size: 13px; color: var(--text2); font-weight: 500; }
+    .video-stats { display: flex; gap: 20px; font-size: 13px; color: var(--text2); }
+    .video-stats span { display: flex; align-items: center; gap: 4px; }
+    .video-actions { display: flex; gap: 10px; margin-top: 14px; }
+    .btn-download { background: var(--green); color: #fff; }
+    .btn-analyze { background: var(--blue); color: #fff; }
+
+    /* ===== Loading ===== */
+    .loading-banner {
+      background: #fff; border-radius: var(--radius); padding: 24px;
+      margin-bottom: 16px; text-align: center; display: none;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+    .loading-banner.show { display: block; }
+    .spinner {
+      width: 36px; height: 36px; border: 3px solid #e5e7eb;
+      border-top-color: var(--accent); border-radius: 50%;
+      animation: spin 0.8s linear infinite; margin: 0 auto 12px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-text { font-size: 14px; color: var(--text2); }
+    .loading-detail { font-size: 12px; color: var(--text3); margin-top: 4px; }
+
+    /* ===== Analysis Results ===== */
+    .result-section { display: none; }
+    .result-section.show { display: block; }
+
+    .summary-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+    .mini-card {
+      background: #fff; border-radius: var(--radius-sm); padding: 16px;
+      text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .mini-card .val { font-size: 28px; font-weight: 800; }
+    .mini-card .lbl { font-size: 12px; color: var(--text3); margin-top: 4px; }
+    .mini-card .val.red { color: var(--accent); }
+    .mini-card .val.green { color: var(--green); }
+
+    /* ===== Sentiment Bar ===== */
+    .mood-bar-wrap { background: #fff; border-radius: var(--radius-sm); padding: 16px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+    .mood-bar { display: flex; height: 32px; border-radius: 16px; overflow: hidden; background: #e5e7eb; margin-bottom: 10px; }
+    .mood-bar .mood-pos { background: var(--green); transition: width 0.8s; }
+    .mood-bar .mood-neu { background: #94a3b8; transition: width 0.8s; }
+    .mood-bar .mood-neg { background: var(--accent); transition: width 0.8s; }
+    .mood-legend { display: flex; justify-content: space-around; font-size: 13px; }
+    .mood-legend span { display: flex; align-items: center; gap: 6px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .dot.pos { background: var(--green); }
+    .dot.neu { background: #94a3b8; }
+    .dot.neg { background: var(--accent); }
+
+    /* ===== Issues Section ===== */
+    .section-card {
+      background: #fff; border-radius: var(--radius-sm); padding: 16px;
+      margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .section-title { font-size: 14px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+    .issue-row {
+      display: flex; align-items: center; padding: 8px 0; gap: 12px;
+      border-bottom: 1px solid #f3f4f6;
+    }
+    .issue-row:last-child { border-bottom: none; }
+    .issue-label { font-size: 13px; font-weight: 500; min-width: 60px; }
+    .issue-bar-wrap { flex: 1; height: 6px; background: #f3f4f6; border-radius: 3px; overflow: hidden; }
+    .issue-bar-fill { height: 100%; border-radius: 3px; transition: width 1s; }
+    .issue-count { font-size: 12px; color: var(--text3); min-width: 30px; text-align: right; }
+
+    /* ===== Tag Cloud ===== */
+    .tag-cloud { display: flex; flex-wrap: wrap; gap: 8px; }
+    .word-tag {
+      padding: 6px 14px; border-radius: 20px; font-size: 13px;
+      background: #fef2f2; color: var(--accent); font-weight: 500;
+    }
+    .word-tag.large { padding: 8px 18px; font-size: 15px; font-weight: 700; }
+
+    /* ===== Suggestion & Negative Lists ===== */
+    .comment-mini {
+      padding: 10px 12px; background: #f9fafb; border-radius: 10px;
+      margin-bottom: 8px; font-size: 13px; line-height: 1.6;
+      display: flex; gap: 8px; align-items: flex-start;
+    }
+    .comment-mini .emoji { font-size: 16px; flex-shrink: 0; }
+
+    /* ===== Toast ===== */
+    .toast {
+      position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+      background: #1a1a2e; color: #fff; padding: 12px 24px; border-radius: 20px;
+      font-size: 14px; z-index: 999; opacity: 0; transition: opacity 0.3s;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; }
+
+    /* ===== History ===== */
+    .history-card {
+      background: #fff; border-radius: var(--radius); padding: 16px;
+      margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .history-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 10px; }
+    .history-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 0; border-bottom: 1px solid #f3f4f6; cursor: pointer;
+    }
+    .history-item:last-child { border-bottom: none; }
+    .history-url { font-size: 12px; color: var(--text3); max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .history-time { font-size: 11px; color: var(--text3); }
+    .history-action { font-size: 12px; color: var(--accent); font-weight: 500; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="header-top">
+      <span class="header-logo">🎬 抖音批量下载</span>
+      <span class="header-badge">工具箱</span>
+    </div>
+    <div class="header-sub">解析 · 下载 · 评论分析 · 舆情洞察</div>
+  </div>
+
+  <div class="content">
+    <!-- Input Card -->
+    <div class="input-card">
+      <h3>🔗 粘贴抖音链接</h3>
+      <input class="url-input" id="urlInput" type="text"
+             placeholder="https://v.douyin.com/xxxxx/ 或 https://www.douyin.com/video/xxxxx">
+      <div class="btn-row">
+        <button class="btn btn-parse" id="parseBtn">🔍 解析视频</button>
+        <button class="btn btn-outline" id="pasteBtn" style="flex:0 0 auto;padding:13px 16px">
+          📋 粘贴
+        </button>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading-banner" id="loadingBanner">
+      <div class="spinner"></div>
+      <div class="loading-text" id="loadingText">正在解析...</div>
+      <div class="loading-detail" id="loadingDetail"></div>
+    </div>
+
+    <!-- Video Info Card -->
+    <div class="video-card" id="videoCard">
+      <img class="video-cover" id="videoCover" src="" alt="封面">
+      <div class="video-body">
+        <div class="video-title" id="videoTitle"></div>
+        <div class="video-author">
+          <img class="author-avatar" id="authorAvatar" src="">
+          <span class="author-name" id="authorName"></span>
+        </div>
+        <div class="video-stats">
+          <span>👍 <strong id="statLikes">0</strong></span>
+          <span>💬 <strong id="statComments">0</strong></span>
+          <span>↗️ <strong id="statShares">0</strong></span>
+        </div>
+        <div class="video-actions">
+          <button class="btn btn-download" id="downloadBtn">⬇️ 下载视频</button>
+          <button class="btn btn-analyze" id="analysisBtn">📊 分析评论</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Analysis Results -->
+    <div class="result-section" id="resultSection">
+
+      <!-- Summary -->
+      <div class="summary-cards">
+        <div class="mini-card">
+          <div class="val" id="rTotal">0</div>
+          <div class="lbl">抓取评论</div>
+        </div>
+        <div class="mini-card">
+          <div class="val green" id="rValuable">0</div>
+          <div class="lbl">有价值评论</div>
+        </div>
+        <div class="mini-card">
+          <div class="val red" id="rNegative">0</div>
+          <div class="lbl">负面评论</div>
+        </div>
+        <div class="mini-card">
+          <div class="val" id="rSignal" style="font-size:22px">0%</div>
+          <div class="lbl">有效信号率</div>
+        </div>
+      </div>
+
+      <!-- Mood Bar -->
+      <div class="mood-bar-wrap">
+        <div class="mood-bar">
+          <div class="mood-pos" id="moodPos" style="width:0%"></div>
+          <div class="mood-neu" id="moodNeu" style="width:0%"></div>
+          <div class="mood-neg" id="moodNeg" style="width:0%"></div>
+        </div>
+        <div class="mood-legend">
+          <span><span class="dot pos"></span> 正面 <strong id="legPos">0</strong></span>
+          <span><span class="dot neu"></span> 中性 <strong id="legNeu">0</strong></span>
+          <span><span class="dot neg"></span> 负面 <strong id="legNeg">0</strong></span>
+        </div>
+      </div>
+
+      <!-- Issues -->
+      <div class="section-card">
+        <div class="section-title">⚠️ 用户高频反馈</div>
+        <div id="issuesList"></div>
+      </div>
+
+      <!-- Repeated Keywords -->
+      <div class="section-card">
+        <div class="section-title">🔁 重复最多的关键词</div>
+        <div class="tag-cloud" id="tagCloud"></div>
+      </div>
+
+      <!-- Suggestions -->
+      <div class="section-card" id="suggestionsCard">
+        <div class="section-title">💡 用户建议</div>
+        <div id="suggestionsList"></div>
+      </div>
+
+      <!-- Top Negative -->
+      <div class="section-card" id="negativeCard">
+        <div class="section-title">🔴 需关注的负面评论</div>
+        <div id="negativeList"></div>
+      </div>
+
+      <!-- Actions -->
+      <div class="section-card">
+        <div class="section-title">🛡️ AI 建议</div>
+        <div id="aiRecs"></div>
+      </div>
+
+      <!-- Export -->
+      <div style="display:flex;gap:10px;margin-top:12px">
+        <button class="btn btn-outline" id="exportJsonBtn">📥 导出报告</button>
+        <button class="btn btn-outline" id="clearBtn">🔄 重新开始</button>
+      </div>
+    </div>
+
+    <!-- History -->
+    <div class="history-card" id="historyCard">
+      <h3>📜 最近解析</h3>
+      <div id="historyList">
+        <div style="text-align:center;color:var(--text3);font-size:13px;padding:10px">暂无记录</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const API = 'http://localhost:3000/api';
+    let currentVideo = null;
+    let analysisData = null;
+
+    // ===== Toast =====
+    function showToast(msg, duration = 2000) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), duration);
+    }
+
+    // ===== Loading =====
+    function showLoading(text, detail) {
+      document.getElementById('loadingText').textContent = text;
+      document.getElementById('loadingDetail').textContent = detail || '';
+      document.getElementById('loadingBanner').classList.add('show');
+    }
+    function hideLoading() {
+      document.getElementById('loadingBanner').classList.remove('show');
+    }
+
+    // ===== Paste from clipboard =====
+    document.getElementById('pasteBtn').addEventListener('click', async () => {
+      try {
+        const text = await navigator.clipboard.readText();
+        document.getElementById('urlInput').value = text;
+        showToast('已粘贴剪贴板内容');
+      } catch(e) {
+        showToast('请手动粘贴链接');
+      }
+    });
+
+    // ===== Parse Video =====
+    document.getElementById('parseBtn').addEventListener('click', async () => {
+      const url = document.getElementById('urlInput').value.trim();
+      if (!url) { showToast('请先输入抖音链接'); return; }
+      if (!url.includes('douyin.com')) { showToast('请输入有效的抖音链接'); return; }
+
+      document.getElementById('parseBtn').disabled = true;
+      showLoading('正在解析视频...', '获取视频信息');
+
+      try {
+        const res = await fetch(API + '/douyin/parse', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url })
+        });
+        const result = await res.json();
+
+        if (result.success && result.data) {
+          currentVideo = result.data;
+          showVideoInfo(result.data);
+          hideLoading();
+          showToast('✅ 视频解析成功');
+          addToHistory(url, result.data.desc);
+        } else {
+          hideLoading();
+          showToast('❌ 未找到视频: ' + (result.message || '请检查链接'));
+        }
+      } catch(e) {
+        hideLoading();
+        showToast('❌ 网络错误，请确保服务已启动');
+        console.error(e);
+      }
+      document.getElementById('parseBtn').disabled = false;
+    });
+
+    function showVideoInfo(info) {
+      document.getElementById('videoCover').src = info.cover || '';
+      document.getElementById('videoTitle').textContent = info.desc || '无标题';
+      document.getElementById('authorName').textContent = info.author ? info.author.nickname : '未知作者';
+      document.getElementById('authorAvatar').src = info.author ? (info.author.avatar || '') : '';
+      document.getElementById('statLikes').textContent = formatNum(info.stats ? info.stats.diggCount : 0);
+      document.getElementById('statComments').textContent = formatNum(info.stats ? info.stats.commentCount : 0);
+      document.getElementById('statShares').textContent = formatNum(info.stats ? info.stats.shareCount : 0);
+      document.getElementById('videoCard').classList.add('show');
+      document.getElementById('videoCard').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function formatNum(n) {
+      if (n >= 10000) return (n / 10000).toFixed(1) + 'w';
+      if (n >= 1000) return (n / 1000).toFixed(1) + 'k';
+      return String(n);
+    }
+
+    // ===== Download Video =====
+    document.getElementById('downloadBtn').addEventListener('click', async () => {
+      if (!currentVideo) return;
+      if (!currentVideo.videoUrl) {
+        showToast('❌ 获取下载链接失败，请稍后重试');
+        return;
+      }
+
+      // Try direct download via proxy
+      const proxyUrl = API + '/douyin/download?url=' + encodeURIComponent(currentVideo.videoUrl);
+
+      showToast('⏳ 开始下载，请稍候...');
+      try {
+        window.open(proxyUrl, '_blank');
+        showToast('⬇️ 下载已开始');
+      } catch(e) {
+        // Fallback: open direct URL
+        window.open(currentVideo.videoUrl, '_blank');
+      }
+    });
+
+    // ===== Analyze Comments =====
+    document.getElementById('analysisBtn').addEventListener('click', async () => {
+      const url = document.getElementById('urlInput').value.trim();
+      if (!url) { showToast('请先输入抖音链接'); return; }
+
+      document.getElementById('analysisBtn').disabled = true;
+      showLoading('🚀 启动浏览器抓取评论...', '这可能需要 20-60 秒');
+
+      try {
+        const res = await fetch(API + '/scrape-and-analyze', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url, maxComments: 200 })
+        });
+        const result = await res.json();
+        hideLoading();
+
+        if (result.success && result.data.summary.total > 0) {
+          analysisData = result.data;
+          showResults(result.data);
+          showToast('✅ 分析完成！共抓取 ' + result.data.summary.total + ' 条评论');
+        } else {
+          showToast('⚠️ 未获取到评论: ' + (result.data?.warning || '可能页面需要验证'));
+        }
+      } catch(e) {
+        hideLoading();
+        showToast('❌ 网络错误，请确保服务已启动');
+        console.error(e);
+      }
+      document.getElementById('analysisBtn').disabled = false;
+    });
+
+    function showResults(data) {
+      const s = data.summary;
+
+      document.getElementById('rTotal').textContent = s.total;
+      document.getElementById('rValuable').textContent = s.valuable;
+      document.getElementById('rNegative').textContent = s.sentiment.negative;
+      document.getElementById('rSignal').textContent = s.signalRate + '%';
+
+      // Mood bar
+      const pPos = s.total ? (s.sentiment.positive / s.total * 100) : 0;
+      const pNeu = s.total ? (s.sentiment.neutral / s.total * 100) : 0;
+      const pNeg = s.total ? (s.sentiment.negative / s.total * 100) : 0;
+      document.getElementById('moodPos').style.width = pPos + '%';
+      document.getElementById('moodNeu').style.width = pNeu + '%';
+      document.getElementById('moodNeg').style.width = pNeg + '%';
+      document.getElementById('legPos').textContent = s.sentiment.positive;
+      document.getElementById('legNeu').textContent = s.sentiment.neutral;
+      document.getElementById('legNeg').textContent = s.sentiment.negative;
+
+      // Issues
+      const issuesList = document.getElementById('issuesList');
+      if (data.topIssues && data.topIssues.length) {
+        const maxCount = Math.max(...data.topIssues.map(i => i.count));
+        const colors = { '产品质量':'#dc2626','物流配送':'#f59e0b','客服服务':'#d97706','价格问题':'#7c3aed','使用体验':'#2563eb','购买意向':'#10b981' };
+        issuesList.innerHTML = data.topIssues.map((iss, i) => `
+          <div class="issue-row">
+            <span class="issue-label">${i+1}. ${iss.category}</span>
+            <div class="issue-bar-wrap">
+              <div class="issue-bar-fill" style="width:${Math.round(iss.count/maxCount*100)}%;background:${colors[iss.category]||'#6366f1'}"></div>
+            </div>
+            <span class="issue-count">${iss.count}条</span>
+          </div>
+        `).join('');
+      } else {
+        issuesList.innerHTML = '<div style="color:var(--text3);text-align:center;padding:10px">无高频问题</div>';
+      }
+
+      // Tag cloud
+      const tc = document.getElementById('tagCloud');
+      if (data.topRepeated && data.topRepeated.length) {
+        const maxFreq = Math.max(...data.topRepeated.map(w => w.count));
+        tc.innerHTML = data.topRepeated.map(w => {
+          const size = w.count >= maxFreq * 0.7 ? 'large' : '';
+          return `<span class="word-tag ${size}">"${w.word}" ×${w.count}</span>`;
+        }).join('');
+      } else {
+        tc.innerHTML = '<span style="color:var(--text3);font-size:13px">暂无高频关键词</span>';
+      }
+
+      // Suggestions
+      const sl = document.getElementById('suggestionsList');
+      if (data.suggestions && data.suggestions.length) {
+        sl.innerHTML = data.suggestions.slice(0, 8).map(s => {
+          const emo = s.sentiment.startsWith('positive') ? '💚' : s.sentiment.startsWith('negative') ? '🔴' : '💬';
+          return `<div class="comment-mini"><span class="emoji">${emo}</span><span>${escapeHtml(s.text)}</span></div>`;
+        }).join('');
+        document.getElementById('suggestionsCard').style.display = 'block';
+      } else {
+        document.getElementById('suggestionsCard').style.display = 'none';
+      }
+
+      // Top negative
+      const nl = document.getElementById('negativeList');
+      if (data.topNegative && data.topNegative.length) {
+        nl.innerHTML = data.topNegative.slice(0, 5).map(c => {
+          const tags = c.issues ? c.issues.map(i => `<span style="color:${i.category==='产品质量'?'#dc2626':'#f59e0b'};font-size:11px">[${i.category}]</span> `).join('') : '';
+          return `<div class="comment-mini"><span class="emoji">😡</span><span>${tags}${escapeHtml(c.text)}</span></div>`;
+        }).join('');
+        document.getElementById('negativeCard').style.display = 'block';
+      } else {
+        document.getElementById('negativeCard').style.display = 'none';
+      }
+
+      // AI recs
+      const recs = document.getElementById('aiRecs');
+      if (data.recommendations && data.recommendations.length) {
+        recs.innerHTML = data.recommendations.map(r => `
+          <div class="comment-mini">
+            <span class="emoji">${r.negRatio > 50 ? '🔴' : r.negRatio > 20 ? '🟡' : 'ℹ️'}</span>
+            <span style="font-size:13px"><b>${r.category}</b>：${r.action}</span>
+          </div>
+        `).join('');
+      } else {
+        recs.innerHTML = '<div style="color:var(--text3);text-align:center;padding:10px">暂无AI建议</div>';
+      }
+
+      document.getElementById('resultSection').classList.add('show');
+      document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // ===== Export =====
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      if (!analysisData) { showToast('请先分析评论'); return; }
+      const blob = new Blob([JSON.stringify(analysisData, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = 'douyin-analysis-' + new Date().toISOString().slice(0, 10) + '.json';
+      a.click(); showToast('📥 报告已下载');
+    });
+
+    // ===== Clear =====
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      document.getElementById('resultSection').classList.remove('show');
+      document.getElementById('videoCard').classList.remove('show');
+      currentVideo = null; analysisData = null;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // ===== History =====
+    let history = JSON.parse(localStorage.getItem('douyin_history') || '[]');
+
+    function addToHistory(url, desc) {
+      history.unshift({ url, desc: desc || '无标题', time: new Date().toLocaleString() });
+      if (history.length > 10) history = history.slice(0, 10);
+      localStorage.setItem('douyin_history', JSON.stringify(history));
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const hl = document.getElementById('historyList');
+      if (history.length === 0) {
+        hl.innerHTML = '<div style="text-align:center;color:var(--text3);font-size:13px;padding:10px">暂无记录</div>';
+        return;
+      }
+      hl.innerHTML = history.map((h, i) => `
+        <div class="history-item" onclick="loadHistory(${i})">
+          <div>
+            <div style="font-size:13px;font-weight:500;margin-bottom:2px">${h.desc.substring(0, 30)}</div>
+            <div class="history-url">${h.url}</div>
+          </div>
+          <div style="text-align:right">
+            <div class="history-time">${h.time}</div>
+            <div class="history-action">重新分析 ›</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.loadHistory = function(i) {
+      const h = history[i];
+      document.getElementById('urlInput').value = h.url;
+      document.getElementById('parseBtn').click();
+    };
+
+    function escapeHtml(t) {
+      const d = document.createElement('div');
+      d.textContent = t; return d.innerHTML;
+    }
+
+    // Init
+    renderHistory();
+    if (history.length) {
+      document.getElementById('urlInput').value = history[0].url;
+    }
+
+    // Enter to submit
+    document.getElementById('urlInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') document.getElementById('parseBtn').click();
+    });
+
+    // Hide history card if empty
+    if (!history.length) {
+      document.getElementById('historyCard').style.display = 'none';
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "agent-portfolio-server",
+  "version": "1.0.0",
+  "description": "Agent Portfolio Backend Server",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.0",
+    "localtunnel": "^2.0.2",
+    "playwright": "^1.61.0"
+  }
+}

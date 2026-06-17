@@ -1,0 +1,99 @@
+<view class="page">
+  <!-- Top bar -->
+  <view class="topbar">
+    <text class="brand">抖音批量下载</text>
+    <text class="slogan">无水印 540P 免费 / 高清看广告解锁</text>
+  </view>
+
+  <!-- Input -->
+  <view class="input-box">
+    <textarea
+      class="input-area"
+      placeholder="从抖音复制分享链接后点击粘贴"
+      value="{{urlText}}"
+      bindinput="onInput"
+      maxlength="-1"
+    />
+    <view class="input-row">
+      <button class="btn btn-paste" bindtap="onPaste">📋 粘贴</button>
+      <button class="btn btn-clear" bindtap="onClear">清空</button>
+      <text class="hint" wx:if="{{urls.length > 0}}">已识别 {{urls.length}} 条</text>
+    </view>
+  </view>
+
+  <!-- Action -->
+  <button class="btn-parse" bindtap="onBatchParse" disabled="{{parsing}}">
+    {{parsing ? doneCount + '/' + totalCount : '⚡ 开始解析'}}
+  </button>
+
+  <!-- Progress -->
+  <progress wx:if="{{parsing}}" percent="{{progress}}" stroke-width="4" activeColor="#ff2442" backgroundColor="#f0f0f0" />
+
+  <!-- Results -->
+  <view class="result" wx:if="{{results.length > 0 && !parsing}}">
+    <view class="result-head">
+      <text>解析结果</text>
+      <text class="result-tag">{{successCount}}/{{results.length}}</text>
+    </view>
+
+    <view class="card" wx:for="{{results}}" wx:key="index" wx:if="{{item.success}}">
+      <image class="card-img" src="{{item.data.cover}}" mode="aspectFill" lazy-load />
+      <view class="card-body">
+        <text class="card-title">{{item.data.desc}}</text>
+        <text class="card-author">@{{item.data.author.nickname}}</text>
+        <view class="card-meta">
+          <text class="quality-tag {{item.data.hdUnlocked ? 'q-hd' : ''}}">{{item.data.quality || '540P'}}</text>
+          <text>👍 {{item.data.stats.diggCount}}</text>
+        </view>
+      </view>
+      <view class="card-right">
+        <button class="card-btn" bindtap="onDownload" data-index="{{index}}" disabled="{{item.downloading}}">
+          {{item.downloading ? '保存中' : '下载'}}
+        </button>
+        <text class="hd-tip" wx:if="{{item.data.qualities.length > 1 && !item.data.hdUnlocked}}" bindtap="onDownload" data-index="{{index}}">高清需解锁</text>
+        <text class="hd-tip unlocked" wx:if="{{item.data.hdUnlocked}}">高清已解锁</text>
+      </view>
+    </view>
+
+    <view class="card fail" wx:for="{{results}}" wx:key="index" wx:if="{{!item.success}}">
+      <text class="fail-icon">✕</text>
+      <text class="fail-url">{{item.url}}</text>
+    </view>
+  </view>
+
+  <!-- Quality picker modal -->
+  <view class="modal-mask" wx:if="{{showQuality}}" bindtap="onCloseQuality">
+    <view class="modal-box" catchtap="prevent">
+      <text class="modal-title">选择画质下载</text>
+      <view class="q-list">
+        <view class="q-item {{selQuality===index ? 'active' : ''}}" wx:for="{{qualityList}}" wx:key="label"
+          bindtap="onSelectQuality" data-index="{{index}}">
+          <text class="q-label">{{selQuality===index ? '● ' : '○ '}}{{item.label}}</text>
+          <text class="q-tag" wx:if="{{item.isHd}}">👁 看广告解锁</text>
+          <text class="q-tag free" wx:else>免费</text>
+        </view>
+      </view>
+      <view class="modal-btns">
+        <button class="m-btn cancel" bindtap="onCloseQuality">取消</button>
+        <button class="m-btn confirm" bindtap="onConfirmQuality">
+          {{needAd ? '👁 观看广告并下载' : '⬇️ 开始下载'}}
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <!-- History -->
+  <view class="history" wx:if="{{history.length > 0 && results.length === 0 && !parsing}}">
+    <text class="history-title">最近</text>
+    <view class="history-item" wx:for="{{history}}" wx:key="index" bindtap="onLoadHistory" data-index="{{index}}">
+      <text class="item-text">{{item.desc}}</text>
+      <text class="item-time">{{item.time}}</text>
+    </view>
+  </view>
+
+  <!-- Loading -->
+  <view class="loading" wx:if="{{loading}}">
+    <view class="loading-spin"></view>
+    <text>{{loadingText}}</text>
+  </view>
+</view>

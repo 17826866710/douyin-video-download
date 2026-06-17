@@ -1,0 +1,14 @@
+{
+  "pages": [
+    "pages/index/index"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#fe2c55",
+    "navigationBarTitleText": "抖音视频批量下载",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#f2f3f7",
+    "backgroundTextStyle": "light"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

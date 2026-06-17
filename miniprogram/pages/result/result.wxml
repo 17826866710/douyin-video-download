@@ -1,0 +1,60 @@
+<scroll-view class="container" scroll-y>
+  <!-- 清洗统计 -->
+  <view class="wash-banner">
+    <view class="wash-text">
+      ✨ 清洗完成：<text class="highlight">{{summary.total}}</text> 条评论 →
+      保留 <text class="highlight green">{{summary.valuable}}</text> 条有价值的
+    </view>
+    <view class="wash-text small" wx:if="{{keywords.length > 0}}">
+      关键词：<text wx:for="{{keywords}}" wx:key="*this" class="keyword">{{item}}</text>
+    </view>
+  </view>
+
+  <!-- 分类筛选 -->
+  <scroll-view class="filter-scroll" scroll-x show-scrollbar="{{false}}">
+    <view class="filter-row">
+      <view
+        wx:for="{{filters}}"
+        wx:key="key"
+        class="filter-tag {{currentFilter === item.key ? 'active' : ''}}"
+        data-filter="{{item.key}}"
+        bindtap="switchFilter"
+      >
+        {{item.icon}} {{item.label}}
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- 评论列表 -->
+  <view class="comment-list" wx:if="{{filteredComments.length > 0}}">
+    <view
+      wx:for="{{filteredComments}}"
+      wx:key="index"
+      class="comment-card fade-in"
+      style="animation-delay:{{index * 0.05}}s"
+    >
+      <view class="comment-header">
+        <text class="comment-icon">{{item.icon}}</text>
+        <text class="comment-label">{{item.categoryLabel}}</text>
+        <text wx:if="{{item.issues.length > 0}}" class="comment-tags">
+          <text wx:for="{{item.issues}}" wx:key="category" wx:for-item="iss" class="issue-badge">{{iss.category}}</text>
+        </text>
+      </view>
+      <view class="comment-text">{{item.text}}</view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty" wx:if="{{filteredComments.length === 0}}">
+    <view class="empty-icon">📭</view>
+    <view class="empty-text">当前分类无匹配评论</view>
+  </view>
+
+  <!-- 底部操作 -->
+  <view class="bottom-bar">
+    <button class="btn btn-outline" bindtap="copyAll">📋 复制全部</button>
+    <button class="btn btn-outline" bindtap="onBack">🔄 返回</button>
+  </view>
+
+  <view style="height:60rpx;"></view>
+</scroll-view>
